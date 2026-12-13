@@ -1,4 +1,4 @@
-FROM openjdk:22-ea-1-slim-buster
+FROM eclipse-temurin:21-jre-noble
 
 ENV LC_CTYPE="en_US.UTF-8" \
 	LANG="en_US.UTF-8" \
@@ -7,7 +7,8 @@ ENV LC_CTYPE="en_US.UTF-8" \
 	LC_ALL="C.UTF-8"
 
 # Create directory, and start JD2 for the initial update and creation of config files.
-RUN apt-get update && \
+RUN userdel -r ubuntu 2>/dev/null; \
+	apt-get update && \
 	apt-get install -yqq tini ffmpeg wget make gcc jq && \
 	mkdir -p /opt/JDownloader/libs && \
 	wget -O /opt/JDownloader/JDownloader.jar --user-agent="https://hub.docker.com/r/plusminus/jdownloader2-headless/" http://installer.jdownloader.org/JDownloader.jar && \
