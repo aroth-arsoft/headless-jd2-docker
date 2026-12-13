@@ -33,5 +33,6 @@ PASSWORD             | The MyJDownloader account password. Is written automatica
 DEVICENAME           | The MyJDownloader devicename. Is written automatically to config-file, if set.
 UID                  | Specifies the UID the daemon should run as. All created files will be owned by this UID. Defaults to 1000.
 GID                  | Specifies the GID for all created files. This only works in combination with the UID. Defaults to 100 for users.
+JD_EXTENSIONS        | Extensions to install on start, separated by spaces or commas, e.g. `folderwatch eventscripter`. Extensions live inside the container, not in the config volume, so without this they are lost whenever the container is recreated (e.g. on an image update). Their settings stay in the config volume.
 
 Not setting `UID` / `GID` will default to `1000`:`100`.

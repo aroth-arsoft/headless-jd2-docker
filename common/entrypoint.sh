@@ -38,6 +38,23 @@ if [ ! -z "$EMAIL" ] ; then
     [ ! -z "$CFG" ] && echo "$CFG" > "$CONFIG_FILE"
 fi
 
+# Extensions (e.g. folderwatch) are installed into the container, not into cfg, so they are lost
+# when the container is recreated. Queue the ones listed in JD_EXTENSIONS that are missing;
+# JDownloader's launcher installs them on start.
+if [ -n "$JD_EXTENSIONS" ]; then
+    VERSIONINFO=/opt/JDownloader/update/versioninfo/JD
+    INSTALLED="$VERSIONINFO/extensions.installed.json"
+    REQUESTED="$VERSIONINFO/extensions.requestedinstalls.json"
+    mkdir -p "$VERSIONINFO"
+    [ -s "$INSTALLED" ] || echo '[]' > "$INSTALLED"
+    [ -s "$REQUESTED" ] || echo '[]' > "$REQUESTED"
+    MISSING=$(echo $JD_EXTENSIONS | tr ', ' '\n\n' | grep -v '^$' | jq -R . | jq -sc --slurpfile i "$INSTALLED" '. - $i[0] | unique')
+    if [ "$MISSING" != "[]" ]; then
+        echo "Requesting installation of JDownloader extensions: $MISSING"
+        jq -c --argjson m "$MISSING" '(. + $m) | unique' "$REQUESTED" > "$REQUESTED.tmp" && mv "$REQUESTED.tmp" "$REQUESTED"
+    fi
+fi
+
 chown -R $UID:$GID /opt/JDownloader
 
 # Sometimes this gets deleted. Just copy it every time.
