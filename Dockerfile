@@ -1,4 +1,4 @@
-FROM openjdk:21-ea-22-slim-buster
+FROM openjdk:22-ea-1-slim-buster
 
 ENV LC_CTYPE="en_US.UTF-8" \
 	LANG="en_US.UTF-8" \
